@@ -5,6 +5,7 @@ import ProtectedRoute from './components/common/ProtectedRoute'
 import AppLayout from './layouts/AppLayout'
 
 // Pages
+import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
 import SignupPage from './pages/SignupPage'
 import DashboardPage from './pages/DashboardPage'
@@ -24,12 +25,10 @@ export default function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-          {/* Public Authentication Routes */}
+          {/* Public Home & Authentication Routes */}
+          <Route path="/" element={<HomePage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
-
-          {/* Root redirect to dashboard */}
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
 
           {/* Protected Application Layout & Routes */}
           <Route element={<ProtectedRoute />}>

@@ -1,5 +1,4 @@
 
-
 package com.finsight.backend.service;
 
 import com.finsight.backend.model.Transaction;
@@ -47,8 +46,7 @@ public class FinancialAnalysisService {
         LocalDate currentMonthStart = currentMonth.atDay(1);
         LocalDate currentMonthEnd = today;
 
-        // Previous month: first day through the equivalent calendar day.
-        // Clamp the day when the previous month has fewer days.
+        // Previous month: equivalent period for MTD comparison.
         int comparisonDay = Math.min(
                 today.getDayOfMonth(),
                 previousMonth.lengthOfMonth()
@@ -56,6 +54,9 @@ public class FinancialAnalysisService {
 
         LocalDate previousMonthStart = previousMonth.atDay(1);
         LocalDate previousMonthEnd = previousMonth.atDay(comparisonDay);
+
+        // Complete previous month: first day through last day.
+        LocalDate fullPreviousMonthEnd = previousMonth.atEndOfMonth();
 
         List<Transaction> allTransactions =
                 transactionRepository.findAllByUserId(userId);
@@ -78,7 +79,7 @@ public class FinancialAnalysisService {
                         })
                         .toList();
 
-        // Previous month transactions for an equivalent period.
+        // Previous month transactions for MTD comparison.
         List<Transaction> previousMonthTransactions =
                 allTransactions.stream()
                         .filter(transaction -> {
@@ -90,15 +91,32 @@ public class FinancialAnalysisService {
                         })
                         .toList();
 
-        // Income and expenses.
+        // All transactions from the complete previous month.
+        List<Transaction> fullPreviousMonthTransactions =
+                allTransactions.stream()
+                        .filter(transaction -> {
+                            LocalDate date = transaction.getDate();
+
+                            return date != null
+                                    && !date.isBefore(previousMonthStart)
+                                    && !date.isAfter(fullPreviousMonthEnd);
+                        })
+                        .toList();
+
+        // Current month income and expenses.
         BigDecimal monthlyIncome =
                 calculateTotal(currentMonthTransactions, "INCOME");
 
         BigDecimal monthlyExpenses =
                 calculateTotal(currentMonthTransactions, "EXPENSE");
 
+        // Previous month MTD expenses.
         BigDecimal previousMonthExpenses =
                 calculateTotal(previousMonthTransactions, "EXPENSE");
+
+        // Complete previous month expenses.
+        BigDecimal fullPreviousMonthExpenses =
+                calculateTotal(fullPreviousMonthTransactions, "EXPENSE");
 
         // Savings.
         BigDecimal savings =
@@ -116,16 +134,24 @@ public class FinancialAnalysisService {
                     );
         }
 
-        // Category-wise spending for both equivalent periods.
+        // Category-wise spending for current month.
         Map<String, BigDecimal> currentCategorySpending =
                 calculateCategorySpending(currentMonthTransactions);
 
+        // Category-wise spending for previous month MTD.
         Map<String, BigDecimal> previousCategorySpending =
                 calculateCategorySpending(previousMonthTransactions);
 
+        // Category-wise spending for the complete previous month.
+        Map<String, BigDecimal> fullPreviousCategorySpending =
+                calculateCategorySpending(fullPreviousMonthTransactions);
+
         // Current month's budgets.
         String currentMonthName = currentMonth.format(
-                DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH)
+                DateTimeFormatter.ofPattern(
+                        "MMMM yyyy",
+                        Locale.ENGLISH
+                )
         );
 
         List<Budget> currentMonthBudgets =
@@ -217,10 +243,12 @@ public class FinancialAnalysisService {
                 monthlyIncome,
                 monthlyExpenses,
                 previousMonthExpenses,
+                fullPreviousMonthExpenses,
                 savings,
                 savingsRate,
                 currentCategorySpending,
                 previousCategorySpending,
+                fullPreviousCategorySpending,
                 budgetStatuses,
                 goalStatuses
         );
@@ -265,11 +293,25 @@ public class FinancialAnalysisService {
             String month,
             BigDecimal monthlyIncome,
             BigDecimal monthlyExpenses,
+
+            // Previous month MTD comparison.
             BigDecimal previousMonthExpenses,
+
+            // Complete previous month.
+            BigDecimal fullPreviousMonthExpenses,
+
             BigDecimal savings,
             BigDecimal savingsRate,
+
+            // Current month category spending.
             Map<String, BigDecimal> currentCategorySpending,
+
+            // Previous month MTD category spending.
             Map<String, BigDecimal> previousCategorySpending,
+
+            // Complete previous month category spending.
+            Map<String, BigDecimal> fullPreviousCategorySpending,
+
             List<BudgetStatus> budgets,
             List<GoalStatus> goals
     ) {}
@@ -291,4 +333,3 @@ public class FinancialAnalysisService {
             LocalDate targetDate
     ) {}
 }
-

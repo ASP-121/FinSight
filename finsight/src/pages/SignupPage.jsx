@@ -1,14 +1,15 @@
 import React, { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Eye, EyeOff, Lock, Mail, User, IndianRupee, ArrowRight, Target } from 'lucide-react'
 import Logo from '../components/common/Logo'
 import Button from '../components/common/Button'
 import { useAuth } from '../context/AuthContext'
 
 export default function SignupPage() {
+  const [searchParams] = useSearchParams()
   const [formData, setFormData] = useState({
     name: '',
-    email: '',
+    email: searchParams.get('email') || '',
     password: '',
     confirmPassword: '',
     monthlyIncome: '',
@@ -54,9 +55,9 @@ export default function SignupPage() {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <div className="inline-block">
+        <Link to="/" className="inline-block">
           <Logo size="large" showTagline={true} />
-        </div>
+        </Link>
         <h2 className="mt-6 text-2xl font-extrabold tracking-tight text-slate-900">
           Create your account
         </h2>

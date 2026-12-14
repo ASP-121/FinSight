@@ -39,9 +39,9 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <div className="inline-block">
+        <Link to="/" className="inline-block">
           <Logo size="large" showTagline={true} />
-        </div>
+        </Link>
         <h2 className="mt-6 text-2xl font-extrabold tracking-tight text-slate-900">
           Welcome back
         </h2>
